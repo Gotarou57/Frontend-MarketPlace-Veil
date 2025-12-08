@@ -31,6 +31,11 @@ function Navbar({ user, setUser }) {
                   <Link to="/seller/add-product">Tambah Produk</Link>
                 </>
               )}
+
+              {user?.role === "admin" && (
+                <Link to="/admin/dashboard">Admin Dashboard</Link>
+              )}
+
               <button onClick={handleLogout}>Logout</button>
             </>
           ) : (

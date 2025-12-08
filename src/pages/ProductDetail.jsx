@@ -16,6 +16,9 @@ function ProductDetail({ user }) {
   const [loading, setLoading] = useState(true);
   const [showReviewForm, setShowReviewForm] = useState(false);
 
+  // State untuk image carousel
+  const [currentImageIndex, setCurrentImageIndex] = useState(0);
+
   // Review data untuk user yang login
   const [reviewData, setReviewData] = useState({
     rating: 5,
@@ -108,6 +111,36 @@ function ProductDetail({ user }) {
     }
   };
 
+  // Image Carousel Functions
+  const getProductImages = () => {
+    if (product?.images && product.images.length > 0) {
+      // Sort by display_order to ensure primary image (index 0) is first
+      return [...product.images].sort(
+        (a, b) => a.display_order - b.display_order
+      );
+    }
+    return [];
+  };
+
+  const handlePrevImage = () => {
+    const images = getProductImages();
+    setCurrentImageIndex((prev) => (prev === 0 ? images.length - 1 : prev - 1));
+  };
+
+  const handleNextImage = () => {
+    const images = getProductImages();
+    setCurrentImageIndex((prev) => (prev === images.length - 1 ? 0 : prev + 1));
+  };
+
+  const handleThumbnailClick = (index) => {
+    setCurrentImageIndex(index);
+  };
+
+  // Reset image index when product changes
+  useEffect(() => {
+    setCurrentImageIndex(0);
+  }, [product?.id]);
+
   if (loading) {
     return <div className="loading">Memuat produk...</div>;
   }
@@ -115,6 +148,9 @@ function ProductDetail({ user }) {
   if (!product) {
     return <div className="container">Produk tidak ditemukan</div>;
   }
+
+  const productImages = getProductImages();
+  const hasMultipleImages = productImages.length > 1;
 
   return (
     <div className="container" style={{ marginTop: "2rem" }}>
@@ -129,18 +165,224 @@ function ProductDetail({ user }) {
           boxShadow: "0 3px 15px rgba(0,0,0,0.1)",
         }}
       >
+        {/* IMAGE CAROUSEL SECTION */}
         <div>
-          {product.image ? (
-            <img
-              src={`http://localhost:8000/storage/${product.image}`}
-              alt={product.name}
-              style={{ width: "100%", borderRadius: "10px" }}
-            />
+          {productImages.length > 0 ? (
+            <div style={{ position: "relative" }}>
+              {/* Main Image Display */}
+              <div
+                style={{
+                  position: "relative",
+                  width: "100%",
+                  height: "450px",
+                  borderRadius: "10px",
+                  overflow: "hidden",
+                  backgroundColor: "#f5f5f5",
+                }}
+              >
+                <img
+                  src={`http://localhost:8000/storage/${productImages[currentImageIndex].image_path}`}
+                  alt={`${product.name} - ${currentImageIndex + 1}`}
+                  style={{
+                    width: "100%",
+                    height: "100%",
+                    objectFit: "contain",
+                    transition: "opacity 0.3s ease",
+                  }}
+                  onError={(e) => {
+                    e.target.style.display = "none";
+                  }}
+                />
+
+                {/* Primary Badge */}
+                {productImages[currentImageIndex].is_primary && (
+                  <div
+                    style={{
+                      position: "absolute",
+                      top: "15px",
+                      left: "15px",
+                      backgroundColor: "#4CAF50",
+                      color: "white",
+                      padding: "6px 12px",
+                      borderRadius: "6px",
+                      fontSize: "0.85rem",
+                      fontWeight: "bold",
+                      boxShadow: "0 2px 8px rgba(0,0,0,0.2)",
+                    }}
+                  >
+                    ⭐ Gambar Utama
+                  </div>
+                )}
+
+                {/* Image Counter */}
+                <div
+                  style={{
+                    position: "absolute",
+                    top: "15px",
+                    right: "15px",
+                    backgroundColor: "rgba(0,0,0,0.6)",
+                    color: "white",
+                    padding: "6px 12px",
+                    borderRadius: "6px",
+                    fontSize: "0.85rem",
+                    fontWeight: "bold",
+                  }}
+                >
+                  {currentImageIndex + 1} / {productImages.length}
+                </div>
+
+                {/* Navigation Arrows (only show if multiple images) */}
+                {hasMultipleImages && (
+                  <>
+                    <button
+                      onClick={handlePrevImage}
+                      style={{
+                        position: "absolute",
+                        left: "15px",
+                        top: "50%",
+                        transform: "translateY(-50%)",
+                        backgroundColor: "rgba(0,0,0,0.6)",
+                        color: "white",
+                        border: "none",
+                        borderRadius: "50%",
+                        width: "45px",
+                        height: "45px",
+                        fontSize: "1.5rem",
+                        cursor: "pointer",
+                        display: "flex",
+                        alignItems: "center",
+                        justifyContent: "center",
+                        transition: "all 0.3s ease",
+                        zIndex: 2,
+                      }}
+                      onMouseEnter={(e) => {
+                        e.target.style.backgroundColor = "rgba(0,0,0,0.8)";
+                        e.target.style.transform =
+                          "translateY(-50%) scale(1.1)";
+                      }}
+                      onMouseLeave={(e) => {
+                        e.target.style.backgroundColor = "rgba(0,0,0,0.6)";
+                        e.target.style.transform = "translateY(-50%) scale(1)";
+                      }}
+                    >
+                      ‹
+                    </button>
+
+                    <button
+                      onClick={handleNextImage}
+                      style={{
+                        position: "absolute",
+                        right: "15px",
+                        top: "50%",
+                        transform: "translateY(-50%)",
+                        backgroundColor: "rgba(0,0,0,0.6)",
+                        color: "white",
+                        border: "none",
+                        borderRadius: "50%",
+                        width: "45px",
+                        height: "45px",
+                        fontSize: "1.5rem",
+                        cursor: "pointer",
+                        display: "flex",
+                        alignItems: "center",
+                        justifyContent: "center",
+                        transition: "all 0.3s ease",
+                        zIndex: 2,
+                      }}
+                      onMouseEnter={(e) => {
+                        e.target.style.backgroundColor = "rgba(0,0,0,0.8)";
+                        e.target.style.transform =
+                          "translateY(-50%) scale(1.1)";
+                      }}
+                      onMouseLeave={(e) => {
+                        e.target.style.backgroundColor = "rgba(0,0,0,0.6)";
+                        e.target.style.transform = "translateY(-50%) scale(1)";
+                      }}
+                    >
+                      ›
+                    </button>
+                  </>
+                )}
+              </div>
+
+              {/* Thumbnail Navigation (only show if multiple images) */}
+              {hasMultipleImages && (
+                <div
+                  style={{
+                    display: "flex",
+                    gap: "10px",
+                    marginTop: "15px",
+                    overflowX: "auto",
+                    paddingBottom: "5px",
+                  }}
+                >
+                  {productImages.map((image, index) => (
+                    <div
+                      key={image.id}
+                      onClick={() => handleThumbnailClick(index)}
+                      style={{
+                        position: "relative",
+                        minWidth: "80px",
+                        height: "80px",
+                        borderRadius: "8px",
+                        overflow: "hidden",
+                        cursor: "pointer",
+                        border:
+                          currentImageIndex === index
+                            ? "3px solid #667eea"
+                            : "2px solid #ddd",
+                        opacity: currentImageIndex === index ? 1 : 0.6,
+                        transition: "all 0.3s ease",
+                        flexShrink: 0,
+                      }}
+                      onMouseEnter={(e) => {
+                        if (currentImageIndex !== index) {
+                          e.currentTarget.style.opacity = 0.9;
+                        }
+                      }}
+                      onMouseLeave={(e) => {
+                        if (currentImageIndex !== index) {
+                          e.currentTarget.style.opacity = 0.6;
+                        }
+                      }}
+                    >
+                      <img
+                        src={`http://localhost:8000/storage/${image.image_path}`}
+                        alt={`Thumbnail ${index + 1}`}
+                        style={{
+                          width: "100%",
+                          height: "100%",
+                          objectFit: "cover",
+                        }}
+                      />
+                      {image.is_primary && (
+                        <div
+                          style={{
+                            position: "absolute",
+                            top: "3px",
+                            left: "3px",
+                            backgroundColor: "#4CAF50",
+                            color: "white",
+                            padding: "2px 5px",
+                            borderRadius: "3px",
+                            fontSize: "0.65rem",
+                            fontWeight: "bold",
+                          }}
+                        >
+                          ⭐
+                        </div>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
           ) : (
+            // Fallback jika tidak ada gambar
             <div
               style={{
                 width: "100%",
-                height: "400px",
+                height: "450px",
                 background:
                   "linear-gradient(135deg, #667eea20 0%, #764ba220 100%)",
                 borderRadius: "10px",
@@ -155,6 +397,7 @@ function ProductDetail({ user }) {
           )}
         </div>
 
+        {/* PRODUCT INFO SECTION */}
         <div>
           <h1 style={{ fontSize: "2rem", marginBottom: "1rem" }}>
             {product.name}
@@ -200,8 +443,8 @@ function ProductDetail({ user }) {
               </p>
             )}
             <p style={{ marginBottom: "0.5rem" }}>
-              <strong>📍 Lokasi:</strong> {product.store.pic_city},{" "}
-              {product.store.pic_province}
+              <strong>📍 Lokasi:</strong> {product.store.pic_city_name},{" "}
+              {product.store.pic_province_name}
             </p>
             <p style={{ marginBottom: "0.5rem" }}>
               <strong>📦 Stok:</strong> {product.stock} item
@@ -217,17 +460,19 @@ function ProductDetail({ user }) {
           <p style={{ lineHeight: "1.8", color: "#666" }}>
             {product.description}
           </p>
-
-          <button
-            className="btn btn-primary"
-            style={{ marginTop: "2rem", width: "100%" }}
-            onClick={() => setShowReviewForm(!showReviewForm)}
-          >
-            {showReviewForm ? "Tutup Form Review" : "✍️ Tulis Review"}
-          </button>
+          {user?.role !== "seller" && (
+            <button
+              className="btn btn-primary"
+              style={{ marginTop: "2rem", width: "100%" }}
+              onClick={() => setShowReviewForm(!showReviewForm)}
+            >
+              {showReviewForm ? "Tutup Form Review" : "✍️ Tulis Review"}
+            </button>
+          )}
         </div>
       </div>
 
+      {/* REVIEW FORM SECTION */}
       {showReviewForm && (
         <div className="reviews-section" style={{ marginTop: "2rem" }}>
           <h3 style={{ marginBottom: "1.5rem" }}>✍️ Tulis Review Anda</h3>
@@ -327,7 +572,7 @@ function ProductDetail({ user }) {
                       }
                       required
                     >
-                      <option value="">Pilih Kota/Kabupaten</option>
+                      <option value="">Pilih Provinsi</option>
                       {locations.map((loc, index) => (
                         <option key={index} value={loc}>
                           {loc}
@@ -393,6 +638,7 @@ function ProductDetail({ user }) {
         </div>
       )}
 
+      {/* REVIEWS LIST SECTION */}
       <div className="reviews-section">
         <h3 style={{ marginBottom: "1.5rem" }}>
           💬 Review Produk ({reviews.length})

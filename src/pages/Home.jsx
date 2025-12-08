@@ -32,9 +32,17 @@ function Home() {
     try {
       setLoading(true);
       const response = await getProducts(filters);
-      setProducts(response.data.data);
+
+      // Debug logs
+      console.log("Full response:", response);
+      console.log("Response.data:", response.data);
+      console.log("Products array:", response.data.data);
+
+      // Set products dari response.data.data (pagination structure)
+      setProducts(response.data.data || []);
     } catch (error) {
       console.error("Error fetching products:", error);
+      console.error("Error response:", error.response);
     } finally {
       setLoading(false);
     }
@@ -59,6 +67,16 @@ function Home() {
       location: "",
     });
     setTimeout(() => fetchProducts(), 100);
+  };
+
+  // Helper function untuk mendapatkan gambar utama
+  const getPrimaryImage = (product) => {
+    if (product.images && product.images.length > 0) {
+      const primaryImage =
+        product.images.find((img) => img.is_primary) || product.images[0];
+      return `http://localhost:8000/storage/${primaryImage.image_path}`;
+    }
+    return null;
   };
 
   return (
@@ -125,23 +143,30 @@ function Home() {
             </p>
           ) : (
             <div className="products-grid">
-              {products.map((product) => (
-                <div
-                  key={product.id}
-                  className="product-card"
-                  onClick={() => navigate(`/product/${product.id}`)}
-                >
-                  {product.image ? (
-                    <img
-                      src={`http://localhost:8000/storage/${product.image}`}
-                      alt={product.name}
-                      className="product-image"
-                    />
-                  ) : (
+              {products.map((product) => {
+                const productImage = getPrimaryImage(product);
+
+                return (
+                  <div
+                    key={product.id}
+                    className="product-card"
+                    onClick={() => navigate(`/product/${product.id}`)}
+                  >
+                    {productImage ? (
+                      <img
+                        src={productImage}
+                        alt={product.name}
+                        className="product-image"
+                        onError={(e) => {
+                          e.target.style.display = "none";
+                          e.target.nextSibling.style.display = "flex";
+                        }}
+                      />
+                    ) : null}
                     <div
                       className="product-image"
                       style={{
-                        display: "flex",
+                        display: productImage ? "none" : "flex",
                         alignItems: "center",
                         justifyContent: "center",
                         fontSize: "3rem",
@@ -149,35 +174,38 @@ function Home() {
                     >
                       📦
                     </div>
-                  )}
-                  <div className="product-info">
-                    <h3 className="product-name">{product.name}</h3>
-                    <p className="product-price">
-                      Rp {Number(product.price).toLocaleString("id-ID")}
-                    </p>
-                    <p className="product-store">🏪 {product.store.name}</p>
-                    <p
-                      className="product-store"
-                      style={{ fontSize: "0.85rem" }}
-                    >
-                      📍 {product.store.pic_city}, {product.store.pic_province}
-                    </p>
-                    <div className="product-rating">
-                      <span>⭐ {product.rating}</span>
-                      <span>({product.review_count} review)</span>
+                    <div className="product-info">
+                      <h3 className="product-name">{product.name}</h3>
+                      <p className="product-price">
+                        Rp {Number(product.price).toLocaleString("id-ID")}
+                      </p>
+                      <p className="product-store">
+                        🏪 {product.store?.name || "Toko tidak tersedia"}
+                      </p>
+                      <p
+                        className="product-store"
+                        style={{ fontSize: "0.85rem" }}
+                      >
+                        📍 {product.store?.pic_city_name || "-"},{" "}
+                        {product.store?.pic_province_name || "-"}
+                      </p>
+                      <div className="product-rating">
+                        <span>⭐ {product.rating}</span>
+                        <span>({product.review_count} review)</span>
+                      </div>
+                      <p
+                        style={{
+                          fontSize: "0.9rem",
+                          color: "#777",
+                          marginTop: "0.5rem",
+                        }}
+                      >
+                        Stok: {product.stock}
+                      </p>
                     </div>
-                    <p
-                      style={{
-                        fontSize: "0.9rem",
-                        color: "#777",
-                        marginTop: "0.5rem",
-                      }}
-                    >
-                      Stok: {product.stock}
-                    </p>
                   </div>
-                </div>
-              ))}
+                );
+              })}
             </div>
           )}
         </>

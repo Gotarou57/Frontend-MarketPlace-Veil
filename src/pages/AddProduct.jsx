@@ -6,15 +6,17 @@ import { toast } from "react-toastify";
 function AddProduct() {
   const navigate = useNavigate();
   const [categories, setCategories] = useState([]);
+
   const [formData, setFormData] = useState({
     name: "",
     description: "",
     price: "",
     stock: "",
     category_id: "",
-    image: null,
+    images: [],
   });
-  const [preview, setPreview] = useState(null);
+
+  const [previews, setPreviews] = useState([]);
 
   useEffect(() => {
     fetchCategories();
@@ -30,27 +32,91 @@ function AddProduct() {
   };
 
   const handleChange = (e) => {
-    if (e.target.name === "image") {
-      const file = e.target.files[0];
-      setFormData({ ...formData, image: file });
+    const { name, value } = e.target;
 
-      if (file) {
-        const reader = new FileReader();
-        reader.onloadend = () => {
-          setPreview(reader.result);
-        };
-        reader.readAsDataURL(file);
-      }
-    } else {
-      setFormData({
-        ...formData,
-        [e.target.name]: e.target.value,
-      });
+    setFormData({
+      ...formData,
+      [name]: value,
+    });
+  };
+
+  const handleImageChange = (e) => {
+    const files = Array.from(e.target.files);
+
+    if (files.length === 0) return;
+
+    // Validasi ukuran file (max 2MB per file)
+    const maxSize = 2 * 1024 * 1024; // 2MB
+    const oversizedFiles = files.filter((file) => file.size > maxSize);
+
+    if (oversizedFiles.length > 0) {
+      toast.error(`Beberapa file terlalu besar. Maksimal 2MB per file.`);
+      return;
     }
+
+    // Validasi total gambar (max 5)
+    if (formData.images.length + files.length > 5) {
+      toast.error("Maksimal 5 gambar per produk");
+      return;
+    }
+
+    // Add new images
+    const newImages = [...formData.images, ...files];
+    setFormData({
+      ...formData,
+      images: newImages,
+    });
+
+    // Create previews
+    const newPreviews = files.map((file) => ({
+      url: URL.createObjectURL(file),
+      name: file.name,
+    }));
+
+    setPreviews([...previews, ...newPreviews]);
+  };
+
+  const removeImage = (index) => {
+    // Remove from formData
+    const newImages = formData.images.filter((_, i) => i !== index);
+    setFormData({
+      ...formData,
+      images: newImages,
+    });
+
+    // Remove preview and revoke URL to free memory
+    URL.revokeObjectURL(previews[index].url);
+    const newPreviews = previews.filter((_, i) => i !== index);
+    setPreviews(newPreviews);
+  };
+
+  const moveImage = (index, direction) => {
+    const newImages = [...formData.images];
+    const newPreviews = [...previews];
+
+    const targetIndex = direction === "up" ? index - 1 : index + 1;
+
+    // Swap images
+    [newImages[index], newImages[targetIndex]] = [
+      newImages[targetIndex],
+      newImages[index],
+    ];
+    [newPreviews[index], newPreviews[targetIndex]] = [
+      newPreviews[targetIndex],
+      newPreviews[index],
+    ];
+
+    setFormData({ ...formData, images: newImages });
+    setPreviews(newPreviews);
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+
+    if (formData.images.length === 0) {
+      toast.error("Minimal 1 gambar produk harus diupload");
+      return;
+    }
 
     const data = new FormData();
     data.append("name", formData.name);
@@ -58,25 +124,42 @@ function AddProduct() {
     data.append("price", formData.price);
     data.append("stock", formData.stock);
     data.append("category_id", formData.category_id);
-    if (formData.image) {
-      data.append("image", formData.image);
-    }
+
+    // Append multiple images
+    formData.images.forEach((img, index) => {
+      data.append("images[]", img);
+      data.append(`display_order[${index}]`, index);
+      data.append(`is_primary[${index}]`, index === 0 ? 1 : 0);
+    });
 
     try {
       await createProduct(data);
-      toast.success("Produk berhasil ditambahkan");
+      toast.success("Produk berhasil ditambahkan!");
+
+      // Cleanup previews
+      previews.forEach((preview) => URL.revokeObjectURL(preview.url));
+
       navigate("/seller/dashboard");
     } catch (error) {
       const errorMsg = error.response?.data?.errors
         ? Object.values(error.response.data.errors).flat().join(", ")
-        : "Gagal menambahkan produk";
+        : error.response?.data?.message || "Gagal menambahkan produk";
+
       toast.error(errorMsg);
     }
   };
 
+  // Cleanup on unmount
+  useEffect(() => {
+    return () => {
+      previews.forEach((preview) => URL.revokeObjectURL(preview.url));
+    };
+  }, []);
+
   return (
-    <div className="form-container" style={{ maxWidth: "600px" }}>
+    <div className="form-container" style={{ maxWidth: "700px" }}>
       <h2>Tambah Produk Baru</h2>
+
       <form onSubmit={handleSubmit}>
         <div className="form-group">
           <label>Nama Produk *</label>
@@ -100,29 +183,37 @@ function AddProduct() {
           />
         </div>
 
-        <div className="form-group">
-          <label>Harga *</label>
-          <input
-            type="number"
-            name="price"
-            value={formData.price}
-            onChange={handleChange}
-            min="0"
-            step="0.01"
-            required
-          />
-        </div>
+        <div
+          style={{
+            display: "grid",
+            gridTemplateColumns: "1fr 1fr",
+            gap: "1rem",
+          }}
+        >
+          <div className="form-group">
+            <label>Harga *</label>
+            <input
+              type="number"
+              name="price"
+              value={formData.price}
+              onChange={handleChange}
+              min="0"
+              step="0.01"
+              required
+            />
+          </div>
 
-        <div className="form-group">
-          <label>Stok *</label>
-          <input
-            type="number"
-            name="stock"
-            value={formData.stock}
-            onChange={handleChange}
-            min="0"
-            required
-          />
+          <div className="form-group">
+            <label>Stok *</label>
+            <input
+              type="number"
+              name="stock"
+              value={formData.stock}
+              onChange={handleChange}
+              min="0"
+              required
+            />
+          </div>
         </div>
 
         <div className="form-group">
@@ -142,38 +233,210 @@ function AddProduct() {
           </select>
         </div>
 
+        {/* MULTIPLE IMAGES UPLOAD */}
         <div className="form-group">
-          <label>Gambar Produk</label>
+          <label>
+            Gambar Produk *
+            <span
+              style={{ fontSize: "0.85rem", color: "#666", marginLeft: "8px" }}
+            >
+              (Min: 1, Max: 5 gambar | Max: 2MB per file)
+            </span>
+          </label>
           <input
             type="file"
-            name="image"
-            onChange={handleChange}
-            accept="image/*"
+            name="images"
+            accept="image/jpeg,image/jpg,image/png,image/webp"
+            multiple
+            onChange={handleImageChange}
+            disabled={formData.images.length >= 5}
+            style={{ marginBottom: "8px" }}
           />
-          {preview && (
-            <div style={{ marginTop: "1rem" }}>
-              <img
-                src={preview}
-                alt="Preview"
-                style={{
-                  maxWidth: "100%",
-                  maxHeight: "300px",
-                  borderRadius: "5px",
-                }}
-              />
-            </div>
-          )}
+          <small style={{ color: "#666", display: "block", marginTop: "5px" }}>
+            📸 Gambar pertama akan menjadi gambar utama produk
+          </small>
         </div>
 
-        <div style={{ display: "flex", gap: "1rem" }}>
-          <button type="submit" className="btn btn-primary" style={{ flex: 1 }}>
+        {/* PREVIEW GRID WITH CONTROLS */}
+        {previews.length > 0 && (
+          <div style={{ marginTop: "15px" }}>
+            <div
+              style={{
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "space-between",
+                marginBottom: "10px",
+              }}
+            >
+              <strong>Preview Gambar ({previews.length}/5)</strong>
+              {previews.length > 0 && (
+                <small style={{ color: "#666" }}>⭐ = Gambar Utama</small>
+              )}
+            </div>
+
+            <div
+              style={{
+                display: "grid",
+                gridTemplateColumns: "repeat(auto-fill, minmax(150px, 1fr))",
+                gap: "15px",
+              }}
+            >
+              {previews.map((preview, index) => (
+                <div
+                  key={index}
+                  style={{
+                    position: "relative",
+                    border:
+                      index === 0 ? "3px solid #4CAF50" : "2px solid #ddd",
+                    borderRadius: "8px",
+                    overflow: "hidden",
+                    backgroundColor: "#f9f9f9",
+                  }}
+                >
+                  {/* Primary Badge */}
+                  {index === 0 && (
+                    <div
+                      style={{
+                        position: "absolute",
+                        top: "5px",
+                        left: "5px",
+                        backgroundColor: "#4CAF50",
+                        color: "white",
+                        padding: "2px 8px",
+                        borderRadius: "4px",
+                        fontSize: "0.75rem",
+                        fontWeight: "bold",
+                        zIndex: 2,
+                      }}
+                    >
+                      ⭐ Utama
+                    </div>
+                  )}
+
+                  {/* Image */}
+                  <img
+                    src={preview.url}
+                    alt={`Preview ${index + 1}`}
+                    style={{
+                      width: "100%",
+                      height: "150px",
+                      objectFit: "cover",
+                    }}
+                  />
+
+                  {/* Controls */}
+                  <div
+                    style={{
+                      padding: "8px",
+                      backgroundColor: "white",
+                      display: "flex",
+                      justifyContent: "space-between",
+                      alignItems: "center",
+                      gap: "5px",
+                    }}
+                  >
+                    {/* Order Controls */}
+                    <div style={{ display: "flex", gap: "3px" }}>
+                      <button
+                        type="button"
+                        onClick={() => moveImage(index, "up")}
+                        disabled={index === 0}
+                        style={{
+                          padding: "4px 8px",
+                          fontSize: "0.75rem",
+                          backgroundColor: index === 0 ? "#e0e0e0" : "#2196F3",
+                          color: "white",
+                          border: "none",
+                          borderRadius: "4px",
+                          cursor: index === 0 ? "not-allowed" : "pointer",
+                        }}
+                        title="Pindah ke kiri"
+                      >
+                        ←
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => moveImage(index, "down")}
+                        disabled={index === previews.length - 1}
+                        style={{
+                          padding: "4px 8px",
+                          fontSize: "0.75rem",
+                          backgroundColor:
+                            index === previews.length - 1
+                              ? "#e0e0e0"
+                              : "#2196F3",
+                          color: "white",
+                          border: "none",
+                          borderRadius: "4px",
+                          cursor:
+                            index === previews.length - 1
+                              ? "not-allowed"
+                              : "pointer",
+                        }}
+                        title="Pindah ke kanan"
+                      >
+                        →
+                      </button>
+                    </div>
+
+                    {/* Delete Button */}
+                    <button
+                      type="button"
+                      onClick={() => removeImage(index)}
+                      style={{
+                        padding: "4px 8px",
+                        fontSize: "0.75rem",
+                        backgroundColor: "#f44336",
+                        color: "white",
+                        border: "none",
+                        borderRadius: "4px",
+                        cursor: "pointer",
+                      }}
+                      title="Hapus gambar"
+                    >
+                      🗑️
+                    </button>
+                  </div>
+
+                  {/* Image Name */}
+                  <div
+                    style={{
+                      padding: "5px 8px",
+                      fontSize: "0.7rem",
+                      color: "#666",
+                      backgroundColor: "#f5f5f5",
+                      whiteSpace: "nowrap",
+                      overflow: "hidden",
+                      textOverflow: "ellipsis",
+                    }}
+                  >
+                    {preview.name}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        <div style={{ display: "flex", gap: "1rem", marginTop: "25px" }}>
+          <button
+            type="submit"
+            className="btn btn-primary"
+            style={{ flex: 1 }}
+            disabled={formData.images.length === 0}
+          >
             Tambah Produk
           </button>
+
           <button
             type="button"
             className="btn btn-secondary"
             style={{ flex: 1 }}
-            onClick={() => navigate("/seller/dashboard")}
+            onClick={() => {
+              // Cleanup previews before navigate
+              previews.forEach((preview) => URL.revokeObjectURL(preview.url));
+              navigate("/seller/dashboard");
+            }}
           >
             Batal
           </button>

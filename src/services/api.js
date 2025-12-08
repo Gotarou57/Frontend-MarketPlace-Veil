@@ -24,9 +24,8 @@ api.interceptors.request.use(
 );
 
 // Auth
-export const register = (data) => api.post("/register", data);
-export const setupStore = (data) => {
-  return api.post("/setup-store", data, {
+export const register = (data) => {
+  return api.post("/register", data, {
     headers: {
       "Content-Type": "multipart/form-data",
     },
@@ -35,6 +34,11 @@ export const setupStore = (data) => {
 export const login = (data) => api.post("/login", data);
 export const logout = () => api.post("/logout");
 export const getUser = () => api.get("/me");
+
+// Location API
+export const getProvinces = () => api.get("/provinces");
+export const getCities = (provinceId) => api.get(`/cities/${provinceId}`);
+export const getDistricts = (cityId) => api.get(`/districts/${cityId}`);
 
 // Products
 export const getProducts = (params) => api.get("/products", { params });
@@ -74,10 +78,10 @@ export const getMyProducts = () => api.get("/seller/products");
 export const getProductReviewsByLocation = (productId, params) =>
   api.get(`/seller/products/${productId}/reviews`, { params });
 
-// BARU: Download Reports (PDF via Browsershot)
+// Seller Reports
 export const downloadStockReport = () => {
   return api.get("/seller/reports/stock", {
-    responseType: "blob", // PENTING untuk download file
+    responseType: "blob",
   });
 };
 
@@ -95,6 +99,28 @@ export const downloadLowStockReport = () => {
 
 export const downloadStockReportCSV = () => {
   return api.get("/seller/reports/stock-csv", {
+    responseType: "blob",
+  });
+};
+
+// Admin Dashboard
+export const getAdminDashboard = () => api.get("/admin/dashboard");
+
+// Admin Reports
+export const downloadAdminStoresStatusReport = () => {
+  return api.get("/admin/reports/stores-status", {
+    responseType: "blob",
+  });
+};
+
+export const downloadAdminStoresProvinceReport = () => {
+  return api.get("/admin/reports/stores-by-province", {
+    responseType: "blob",
+  });
+};
+
+export const downloadAdminProductsRatingReport = () => {
+  return api.get("/admin/reports/products-rating", {
     responseType: "blob",
   });
 };
