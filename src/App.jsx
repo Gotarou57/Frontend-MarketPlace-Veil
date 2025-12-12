@@ -5,6 +5,7 @@ import { useState, useEffect } from "react";
 import { getUser } from "./services/api";
 
 import Navbar from "./components/Navbar";
+import NavbarLoginRegister from "./components/NavbarLoginRegister";
 import Home from "./pages/Home";
 import Login from "./pages/Login";
 import Register from "./pages/Register";
@@ -41,27 +42,67 @@ function App() {
 
   return (
     <Router>
-      <Navbar user={user} setUser={setUser} />
       <Routes>
+        {/* Home dengan NavbarHome built-in */}
         <Route path="/" element={<Home user={user} />} />
-        <Route path="/login" element={<Login setUser={setUser} />} />
-        <Route path="/register" element={<Register setUser={setUser} />} />
-        <Route path="/product/:id" element={<ProductDetail user={user} />} />
-        <Route path="/admin/dashboard" element={<AdminDashboard />} />
+        
+        {/* Halaman login dan register dengan NavbarLoginRegister */}
+        <Route
+          path="/login"
+          element={
+            <>
+              <NavbarLoginRegister />
+              <Login setUser={setUser} />
+            </>
+          }
+        />
+        <Route
+          path="/register"
+          element={
+            <>
+              <NavbarLoginRegister />
+              <Register setUser={setUser} />
+            </>
+          }
+        />
+        <Route
+          path="/product/:id"
+          element={
+            <>
+              <Navbar user={user} setUser={setUser} />
+              <ProductDetail user={user} />
+            </>
+          }
+        />
+        <Route
+          path="/admin/dashboard"
+          element={
+            <>
+              <Navbar user={user} setUser={setUser} />
+              <AdminDashboard />
+            </>
+          }
+        />
         <Route
           path="/seller/dashboard"
           element={
-            <PrivateRoute user={user} role="seller">
-              <SellerDashboard />
-            </PrivateRoute>
+            <>
+              <Navbar user={user} setUser={setUser} />
+              <PrivateRoute user={user} role="seller">
+                <SellerDashboard />
+              </PrivateRoute>
+            </>
           }
         />
         <Route
           path="/seller/add-product"
           element={
-            <PrivateRoute user={user} role="seller">
-              <AddProduct />
-            </PrivateRoute>
+            <>
+              <Navbar user={user} setUser={setUser} />
+              <PrivateRoute user={user} role="seller">
+                <AddProduct />
+              </PrivateRoute>
+            </>
           }
         />
       </Routes>
