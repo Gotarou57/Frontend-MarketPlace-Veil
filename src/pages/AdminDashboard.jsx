@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { toast } from "react-toastify";
+import { useNavigate } from "react-router-dom";
 import {
   PieChart,
   Pie,
@@ -13,9 +14,12 @@ import {
   Legend,
   ResponsiveContainer,
 } from "recharts";
+import { getPendingStores } from "../services/api";
 
 function AdminDashboard() {
+  const navigate = useNavigate();
   const [loading, setLoading] = useState(true);
+  const [pendingCount, setPendingCount] = useState(0);
   const [downloading, setDownloading] = useState({
     storesStatus: false,
     storesByProvince: false,
@@ -34,6 +38,7 @@ function AdminDashboard() {
 
   useEffect(() => {
     fetchDashboardData();
+    fetchPendingCount();
   }, []);
 
   const fetchDashboardData = async () => {
@@ -61,6 +66,15 @@ function AdminDashboard() {
       toast.error("Gagal memuat data dashboard");
     } finally {
       setLoading(false);
+    }
+  };
+
+  const fetchPendingCount = async () => {
+    try {
+      const response = await getPendingStores();
+      setPendingCount(response.data.total);
+    } catch (error) {
+      console.error("Error fetching pending count:", error);
     }
   };
 
@@ -125,14 +139,6 @@ function AdminDashboard() {
     "#30cfd0",
   ];
 
-  const PROVINCE_COLORS = [
-    "#667eea",
-    "#764ba2",
-    "#f093fb",
-    "#4facfe",
-    "#43e97b",
-  ];
-
   // Prepare data for seller stats pie chart
   const sellerStatsData = [
     {
@@ -173,7 +179,80 @@ function AdminDashboard() {
         }}
       >
         <h1 style={{ margin: 0 }}>📊 Admin Dashboard</h1>
+        {/* BARU: Tombol Verifikasi Seller dengan Badge */}
+        <button
+          className="btn btn-primary"
+          onClick={() => navigate("/admin/verification")}
+          style={{
+            position: "relative",
+            padding: "0.75rem 1.5rem",
+            fontSize: "1rem",
+          }}
+        >
+          ✅ Verifikasi Seller
+          {pendingCount > 0 && (
+            <span
+              style={{
+                position: "absolute",
+                top: "-8px",
+                right: "-8px",
+                background: "#f44336",
+                color: "white",
+                borderRadius: "50%",
+                width: "24px",
+                height: "24px",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                fontSize: "0.75rem",
+                fontWeight: "bold",
+                boxShadow: "0 2px 4px rgba(0,0,0,0.2)",
+              }}
+            >
+              {pendingCount}
+            </span>
+          )}
+        </button>
       </div>
+
+      {/* BARU: Alert Banner jika ada pending */}
+      {pendingCount > 0 && (
+        <div
+          style={{
+            background: "#fff3cd",
+            border: "2px solid #ffc107",
+            padding: "1rem 1.5rem",
+            borderRadius: "8px",
+            marginBottom: "2rem",
+            display: "flex",
+            justifyContent: "space-between",
+            alignItems: "center",
+            boxShadow: "0 2px 8px rgba(255, 193, 7, 0.2)",
+          }}
+        >
+          <div>
+            <div
+              style={{ display: "flex", alignItems: "center", gap: "0.5rem" }}
+            >
+              <span style={{ fontSize: "1.5rem" }}>⚠️</span>
+              <strong style={{ fontSize: "1.1rem" }}>Perhatian!</strong>
+            </div>
+            <p style={{ margin: "0.5rem 0 0 0", color: "#856404" }}>
+              Ada <strong>{pendingCount}</strong> seller yang menunggu
+              verifikasi dari Anda
+            </p>
+          </div>
+          <button
+            className="btn btn-primary"
+            onClick={() => navigate("/admin/verification")}
+            style={{
+              whiteSpace: "nowrap",
+            }}
+          >
+            Lihat Sekarang →
+          </button>
+        </div>
+      )}
 
       {/* Summary Cards */}
       <div

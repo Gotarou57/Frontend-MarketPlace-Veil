@@ -125,4 +125,25 @@ export const downloadAdminProductsRatingReport = () => {
   });
 };
 
+// ========== BARU: ADMIN VERIFICATION API ==========
+// Get list pending stores
+export const getPendingStores = () => api.get("/admin/verification/pending");
+
+// Get detail store by ID
+export const getStoreDetail = (id) =>
+  api.get(`/admin/verification/stores/${id}`);
+
+// Approve store
+export const approveStore = (id) =>
+  api.post(`/admin/verification/stores/${id}/approve`);
+
+// Reject store with reason
+export const rejectStore = (id, data) =>
+  api.post(`/admin/verification/stores/${id}/reject`, data);
+
+// Get verification history (approved & rejected)
+export const getVerificationHistory = () =>
+  api.get("/admin/verification/history");
+// ==================================================
+
 export default api;

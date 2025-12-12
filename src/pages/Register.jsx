@@ -43,6 +43,7 @@ function Register({ setUser }) {
   const [districts, setDistricts] = useState([]);
   const [previewPhoto, setPreviewPhoto] = useState(null);
   const [previewKTP, setPreviewKTP] = useState(null);
+  const [isSubmitting, setIsSubmitting] = useState(false); // BARU
 
   useEffect(() => {
     fetchProvinces();
@@ -147,6 +148,7 @@ function Register({ setUser }) {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    setIsSubmitting(true); // BARU
 
     const submitData = new FormData();
     Object.keys(formData).forEach((key) => {
@@ -157,16 +159,23 @@ function Register({ setUser }) {
 
     try {
       const response = await register(submitData);
-      localStorage.setItem("token", response.data.token);
-      setUser(response.data.user);
+
+      // BARU: Tampilkan notifikasi sukses dan redirect ke login
       toast.success(
-        "Registrasi berhasil, silahkan cek email untuk informasi akun anda!"
+        "Registrasi berhasil! Silakan menunggu verifikasi dari admin. Anda akan menerima email setelah akun diverifikasi.",
+        { autoClose: 5000 }
       );
-      navigate("/seller/dashboard");
+
+      // BARU: Redirect ke login setelah 2 detik
+      setTimeout(() => {
+        navigate("/login");
+      }, 2000);
     } catch (error) {
-      const errorMsg = error.response?.data?.errors
-        ? Object.values(error.response.data.errors).flat().join(", ")
-        : "Registrasi gagal";
+      setIsSubmitting(false); // BARU
+      const errorMsg =
+        error.response?.data?.message || error.response?.data?.errors
+          ? Object.values(error.response.data.errors).flat().join(", ")
+          : "Registrasi gagal";
       toast.error(errorMsg);
     }
   };
@@ -203,6 +212,7 @@ function Register({ setUser }) {
               value={formData.store_name}
               onChange={handleChange}
               required
+              disabled={isSubmitting}
             />
           </div>
 
@@ -214,6 +224,7 @@ function Register({ setUser }) {
               onChange={handleChange}
               rows="3"
               placeholder="Jelaskan tentang toko Anda..."
+              disabled={isSubmitting}
             />
           </div>
         </div>
@@ -244,6 +255,7 @@ function Register({ setUser }) {
               value={formData.pic_name}
               onChange={handleChange}
               required
+              disabled={isSubmitting}
             />
           </div>
 
@@ -263,6 +275,7 @@ function Register({ setUser }) {
                 onChange={handleChange}
                 required
                 placeholder="08xxxxxxxxxx"
+                disabled={isSubmitting}
               />
             </div>
 
@@ -274,6 +287,7 @@ function Register({ setUser }) {
                 value={formData.pic_email}
                 onChange={handleChange}
                 required
+                disabled={isSubmitting}
               />
             </div>
           </div>
@@ -306,6 +320,7 @@ function Register({ setUser }) {
               onChange={handleChange}
               required
               placeholder="Contoh: Jl. Merdeka No. 123"
+              disabled={isSubmitting}
             />
           </div>
 
@@ -325,6 +340,7 @@ function Register({ setUser }) {
                 onChange={handleChange}
                 required
                 placeholder="001"
+                disabled={isSubmitting}
               />
             </div>
 
@@ -337,6 +353,7 @@ function Register({ setUser }) {
                 onChange={handleChange}
                 required
                 placeholder="002"
+                disabled={isSubmitting}
               />
             </div>
 
@@ -348,6 +365,7 @@ function Register({ setUser }) {
                 value={formData.pic_kelurahan}
                 onChange={handleChange}
                 required
+                disabled={isSubmitting}
               />
             </div>
           </div>
@@ -365,6 +383,7 @@ function Register({ setUser }) {
                 value={formData.pic_province_id}
                 onChange={handleProvinceChange}
                 required
+                disabled={isSubmitting}
               >
                 <option value="">Pilih Provinsi</option>
                 {provinces.map((prov) => (
@@ -381,7 +400,7 @@ function Register({ setUser }) {
                 value={formData.pic_city_id}
                 onChange={handleCityChange}
                 required
-                disabled={!formData.pic_province_id}
+                disabled={!formData.pic_province_id || isSubmitting}
               >
                 <option value="">Pilih Kota</option>
                 {cities.map((city) => (
@@ -398,7 +417,7 @@ function Register({ setUser }) {
                 value={formData.pic_district_id}
                 onChange={handleDistrictChange}
                 required
-                disabled={!formData.pic_city_id}
+                disabled={!formData.pic_city_id || isSubmitting}
               >
                 <option value="">Pilih Kecamatan</option>
                 {districts.map((dist) => (
@@ -438,6 +457,7 @@ function Register({ setUser }) {
               required
               maxLength={16}
               placeholder="16 digit nomor KTP"
+              disabled={isSubmitting}
             />
           </div>
 
@@ -449,6 +469,7 @@ function Register({ setUser }) {
               onChange={handleFileChange}
               accept="image/jpeg,image/png,image/jpg"
               required
+              disabled={isSubmitting}
             />
             {previewPhoto && (
               <div style={{ marginTop: "1rem" }}>
@@ -474,6 +495,7 @@ function Register({ setUser }) {
               onChange={handleFileChange}
               accept="image/jpeg,image/png,image/jpg"
               required
+              disabled={isSubmitting}
             />
             {previewKTP && (
               <div style={{ marginTop: "1rem" }}>
@@ -492,21 +514,23 @@ function Register({ setUser }) {
           </div>
         </div>
         <div style={{ display: "flex", gap: "10px", marginTop: "1rem" }}>
-          {/* Tombol 1: Registrasi Penjual (Tombol Submit) */}
+          {/* Tombol Submit */}
           <button
             type="submit"
             className="btn btn-primary"
-            style={{ flex: 1 }} // Menggunakan flex: 1 agar tombol menempati ruang yang sama
+            style={{ flex: 1 }}
+            disabled={isSubmitting}
           >
-            Registrasi Penjual
+            {isSubmitting ? "Mengirim..." : "Registrasi Penjual"}
           </button>
 
-          {/* Tombol 2: Login (Tombol Aksi Normal) */}
+          {/* Tombol Batal */}
           <button
-            type="button" // Ubah menjadi type="button" agar tidak mensubmit form
-            className="btn btn-secondary" // Gunakan kelas yang berbeda (misal: secondary)
+            type="button"
+            className="btn btn-secondary"
             onClick={() => navigate("/login")}
-            style={{ flex: 1 }} // Menggunakan flex: 1 agar tombol menempati ruang yang sama
+            style={{ flex: 1 }}
+            disabled={isSubmitting}
           >
             Batal
           </button>
