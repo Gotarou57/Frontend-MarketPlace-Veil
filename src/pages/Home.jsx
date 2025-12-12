@@ -82,7 +82,7 @@ function Home() {
   return (
     <div className="container">
       <div className="search-filters">
-        <h2 style={{ marginBottom: "1.5rem" }}>🔍 Cari Produk</h2>
+        <h2 style={{ marginBottom: "1.5rem" }}>Cari Produk</h2>
         <div style={{ display: "flex", flexWrap: "wrap", gap: "1rem" }}>
           <input
             type="text"

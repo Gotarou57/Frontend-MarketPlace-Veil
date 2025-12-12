@@ -118,12 +118,26 @@ function AddProduct() {
       return;
     }
 
+    // BARU: Validasi tambahan
+    if (!formData.minimal_pemesanan || formData.minimal_pemesanan < 1) {
+      toast.error("Minimal pemesanan harus minimal 1");
+      return;
+    }
+
+    if (!formData.berat_satuan || formData.berat_satuan < 1) {
+      toast.error("Berat satuan harus diisi minimal 1 gram");
+      return;
+    }
+
     const data = new FormData();
     data.append("name", formData.name);
     data.append("description", formData.description);
     data.append("price", formData.price);
     data.append("stock", formData.stock);
     data.append("category_id", formData.category_id);
+    data.append("minimal_pemesanan", formData.minimal_pemesanan); // BARU
+    data.append("berat_satuan", formData.berat_satuan); // BARU
+    data.append("kondisi", formData.kondisi); // BARU
 
     // Append multiple images
     formData.images.forEach((img, index) => {
@@ -231,6 +245,122 @@ function AddProduct() {
               </option>
             ))}
           </select>
+        </div>
+
+        {/* BARU: 3 FIELD TAMBAHAN */}
+        <div
+          style={{
+            background: "#fff3e0",
+            padding: "1.5rem",
+            borderRadius: "8px",
+            marginBottom: "1rem",
+            border: "2px solid #ff9800",
+          }}
+        >
+          <h3
+            style={{
+              margin: "0 0 1rem 0",
+              color: "#e65100",
+              fontSize: "1.1rem",
+            }}
+          >
+            📋 Informasi Tambahan Produk
+          </h3>
+
+          <div
+            style={{
+              display: "grid",
+              gridTemplateColumns: "1fr 1fr",
+              gap: "1rem",
+            }}
+          >
+            <div className="form-group">
+              <label>
+                Minimal Pemesanan *
+                <span
+                  style={{
+                    fontSize: "0.85rem",
+                    color: "#666",
+                    display: "block",
+                  }}
+                >
+                  Jumlah minimum item yang harus dibeli
+                </span>
+              </label>
+              <input
+                type="number"
+                name="minimal_pemesanan"
+                value={formData.minimal_pemesanan}
+                onChange={handleChange}
+                min="1"
+                required
+                placeholder="Contoh: 1"
+              />
+            </div>
+
+            <div className="form-group">
+              <label>
+                Berat Satuan (gram) *
+                <span
+                  style={{
+                    fontSize: "0.85rem",
+                    color: "#666",
+                    display: "block",
+                  }}
+                >
+                  Berat per item dalam gram
+                </span>
+              </label>
+              <input
+                type="number"
+                name="berat_satuan"
+                value={formData.berat_satuan}
+                onChange={handleChange}
+                min="1"
+                required
+                placeholder="Contoh: 500"
+              />
+              {formData.berat_satuan && formData.berat_satuan >= 1000 && (
+                <small
+                  style={{
+                    color: "#667eea",
+                    display: "block",
+                    marginTop: "5px",
+                  }}
+                >
+                  ≈ {(formData.berat_satuan / 1000).toFixed(2)} kg
+                </small>
+              )}
+            </div>
+          </div>
+
+          <div className="form-group">
+            <label>
+              Kondisi Produk *
+              <span
+                style={{ fontSize: "0.85rem", color: "#666", display: "block" }}
+              >
+                Pilih kondisi produk yang dijual
+              </span>
+            </label>
+            <select
+              name="kondisi"
+              value={formData.kondisi}
+              onChange={handleChange}
+              required
+              style={{
+                padding: "0.75rem",
+                fontSize: "1rem",
+                border: "2px solid #ddd",
+                borderRadius: "6px",
+              }}
+            >
+              <option value="Baru">🆕 Baru - Produk baru/segel</option>
+              <option value="Bekas">
+                ♻️ Bekas - Produk second/bekas pakai
+              </option>
+            </select>
+          </div>
         </div>
 
         {/* MULTIPLE IMAGES UPLOAD */}

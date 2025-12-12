@@ -194,26 +194,6 @@ function ProductDetail({ user }) {
                   }}
                 />
 
-                {/* Primary Badge */}
-                {productImages[currentImageIndex].is_primary && (
-                  <div
-                    style={{
-                      position: "absolute",
-                      top: "15px",
-                      left: "15px",
-                      backgroundColor: "#4CAF50",
-                      color: "white",
-                      padding: "6px 12px",
-                      borderRadius: "6px",
-                      fontSize: "0.85rem",
-                      fontWeight: "bold",
-                      boxShadow: "0 2px 8px rgba(0,0,0,0.2)",
-                    }}
-                  >
-                    ⭐ Gambar Utama
-                  </div>
-                )}
-
                 {/* Image Counter */}
                 <div
                   style={{
@@ -355,23 +335,6 @@ function ProductDetail({ user }) {
                           objectFit: "cover",
                         }}
                       />
-                      {image.is_primary && (
-                        <div
-                          style={{
-                            position: "absolute",
-                            top: "3px",
-                            left: "3px",
-                            backgroundColor: "#4CAF50",
-                            color: "white",
-                            padding: "2px 5px",
-                            borderRadius: "3px",
-                            fontSize: "0.65rem",
-                            fontWeight: "bold",
-                          }}
-                        >
-                          ⭐
-                        </div>
-                      )}
                     </div>
                   ))}
                 </div>
@@ -399,63 +362,148 @@ function ProductDetail({ user }) {
 
         {/* PRODUCT INFO SECTION */}
         <div>
-          <h1 style={{ fontSize: "2rem", marginBottom: "1rem" }}>
+          <h1 style={{ fontSize: "2rem", marginBottom: "0rem" }}>
             {product.name}
           </h1>
-          <p
-            style={{
-              fontSize: "2rem",
-              color: "#667eea",
-              fontWeight: "bold",
-              marginBottom: "1rem",
-            }}
-          >
-            Rp {Number(product.price).toLocaleString("id-ID")}
-          </p>
-
           <div style={{ marginBottom: "1rem" }}>
             <div
               className="product-rating"
-              style={{ fontSize: "1.2rem", marginBottom: "0.5rem" }}
+              style={{ fontSize: "1.2rem", marginBottom: "1rem" }}
             >
               <span>⭐ {product.rating}</span>
               <span>({product.review_count} review)</span>
             </div>
+            <p
+              style={{
+                fontSize: "2rem",
+                color: "#667eea",
+                fontWeight: "bold",
+                marginBottom: "1rem",
+              }}
+            >
+              Rp {Number(product.price).toLocaleString("id-ID")}
+            </p>
+            <p style={{ marginBottom: "0.5rem" }}>
+              <strong>Stock:</strong> {product.stock} item
+            </p>
           </div>
-
           <div
             style={{
-              background: "#f5f5f5",
-              padding: "1.5rem",
-              borderRadius: "8px",
-              marginBottom: "1rem",
+              borderTop: "1px solid #ddd",
+              paddingTop: "1rem",
+              marginTop: "1rem",
             }}
-          >
+          ></div>
+          {/* BARU: INFO TAMBAHAN PRODUK */}
+          <div>
+            <h4
+              style={{
+                marginTop: 0,
+                marginBottom: "0.75rem",
+                color: "#000000ff",
+              }}
+            >
+              Detail Produk
+            </h4>
+            <div style={{ display: "grid", gap: "0.5rem" }}>
+              <p style={{ margin: 0, display: "flex", alignItems: "center" }}>
+                <span
+                  style={{
+                    display: "inline-block",
+                    minWidth: "160px",
+                    fontWeight: "500",
+                  }}
+                >
+                  Kondisi:
+                </span>
+                <span
+                  style={{
+                    background:
+                      product.kondisi === "Baru" ? "#4CAF50" : "#FF9800",
+                    color: "white",
+                    padding: "0.25rem 0.75rem",
+                    borderRadius: "12px",
+                    fontSize: "0.9rem",
+                    fontWeight: "bold",
+                  }}
+                >
+                  {product.kondisi === "Baru" ? "Baru" : "Bekas"}
+                </span>
+              </p>
+              <p style={{ margin: 0 }}>
+                <span
+                  style={{
+                    display: "inline-block",
+                    minWidth: "160px",
+                    fontWeight: "500",
+                  }}
+                >
+                  Kategori:
+                </span>
+                <strong style={{ color: "#667eea" }}>
+                  {product.category.name} item
+                </strong>
+              </p>
+              <p style={{ margin: 0 }}>
+                <span
+                  style={{
+                    display: "inline-block",
+                    minWidth: "160px",
+                    fontWeight: "500",
+                  }}
+                >
+                  Berat Satuan:
+                </span>
+                <strong style={{ color: "#667eea" }}>
+                  {product.berat_satuan >= 1000
+                    ? `${(product.berat_satuan / 1000).toFixed(2)} kg`
+                    : `${product.berat_satuan} gram`}
+                </strong>
+              </p>
+              <p style={{ margin: 0 }}>
+                <span
+                  style={{
+                    display: "inline-block",
+                    minWidth: "160px",
+                    fontWeight: "500",
+                  }}
+                >
+                  Minimal Pemesanan:
+                </span>
+                <strong style={{ color: "#667eea" }}>
+                  {product.minimal_pemesanan} item
+                </strong>
+              </p>
+            </div>
+          </div>
+          <div
+            style={{
+              borderTop: "1px solid #ddd",
+              paddingTop: "1rem",
+              marginTop: "1rem",
+            }}
+          ></div>
+          <div>
             <h3 style={{ marginBottom: "1rem", color: "#667eea" }}>
-              🏪 Informasi Toko
+              Informasi Toko
             </h3>
             <p style={{ marginBottom: "0.5rem" }}>
               <strong>Nama Toko:</strong> {product.store.name}
             </p>
             {product.store.description && (
-              <p style={{ marginBottom: "0.5rem", color: "#666" }}>
+              <p style={{ marginBottom: "0.5rem", color: "#000000ff" }}>
+                <strong>Deskripsi Toko: </strong>
                 {product.store.description}
               </p>
             )}
             <p style={{ marginBottom: "0.5rem" }}>
-              <strong>📍 Lokasi:</strong> {product.store.pic_city_name},{" "}
+              <strong>Lokasi:</strong> {product.store.pic_city_name},{" "}
               {product.store.pic_province_name}
-            </p>
-            <p style={{ marginBottom: "0.5rem" }}>
-              <strong>📦 Stok:</strong> {product.stock} item
-            </p>
-            <p>
-              <strong>🏷️ Kategori:</strong> {product.category.name}
             </p>
           </div>
 
           <h3 style={{ marginTop: "2rem", marginBottom: "1rem" }}>
-            📝 Deskripsi Produk
+            Deskripsi Produk
           </h3>
           <p style={{ lineHeight: "1.8", color: "#666" }}>
             {product.description}
@@ -466,7 +514,7 @@ function ProductDetail({ user }) {
               style={{ marginTop: "2rem", width: "100%" }}
               onClick={() => setShowReviewForm(!showReviewForm)}
             >
-              {showReviewForm ? "Tutup Form Review" : "✍️ Tulis Review"}
+              {showReviewForm ? "Tutup Form Review" : "Tulis Review"}
             </button>
           )}
         </div>
@@ -475,23 +523,7 @@ function ProductDetail({ user }) {
       {/* REVIEW FORM SECTION */}
       {showReviewForm && (
         <div className="reviews-section" style={{ marginTop: "2rem" }}>
-          <h3 style={{ marginBottom: "1.5rem" }}>✍️ Tulis Review Anda</h3>
-
-          {!user && (
-            <div
-              style={{
-                background: "#e3f2fd",
-                padding: "1rem",
-                borderRadius: "8px",
-                marginBottom: "1.5rem",
-              }}
-            >
-              <p style={{ margin: 0, color: "#1976d2" }}>
-                ℹ️ Anda tidak perlu login untuk memberikan review. Silakan isi
-                data di bawah ini.
-              </p>
-            </div>
-          )}
+          <h3 style={{ marginBottom: "1.5rem" }}>Tulis Review Anda</h3>
 
           <form onSubmit={handleReviewSubmit}>
             {/* Form untuk Guest (tidak login) */}
@@ -641,7 +673,7 @@ function ProductDetail({ user }) {
       {/* REVIEWS LIST SECTION */}
       <div className="reviews-section">
         <h3 style={{ marginBottom: "1.5rem" }}>
-          💬 Review Produk ({reviews.length})
+          Review Produk ({reviews.length})
         </h3>
         {reviews.length === 0 ? (
           <p style={{ color: "#999", textAlign: "center", padding: "2rem" }}>
